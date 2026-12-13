@@ -1,0 +1,179 @@
+<!doctype html><html lang="ja"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Guitar Lab | 末松一人</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101419;color:#edf2ef;font:14px/1.6 "Hiragino Sans",sans-serif}main{max-width:1130px;margin:auto;padding:18px}header,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{margin-bottom:18px}b{font-size:21px;letter-spacing:1px}small,summary,p{color:#abbabf}strong{color:#7ee4c2}aside{display:flex;flex-direction:column;gap:13px;min-width:0}section{border:1px solid #323b42;border-radius:16px;padding:16px;background:#1b2128}article{display:grid;grid-template-columns:minmax(290px,37%) 1fr;gap:18px}canvas{width:100%;display:block;border-radius:16px;cursor:default;position:sticky;top:8px;border:1px solid #394850}input,select,button,a{font:inherit;background:#2b343e;color:inherit;border:1px solid #404b54;border-radius:8px;padding:7px 10px;max-width:100%}button,select,summary,a{cursor:pointer}button:hover,a:hover{border-color:#74e5c1}button:disabled{opacity:.5}input[type=number]{width:74px}input[type=checkbox]{accent-color:#78edc5}.hot,.on{background:#7de7c1;color:#10251f;font-weight:bold}.push{margin-left:auto}h3{margin:0 0 9px;font-size:15px}.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:8px 0}.grid button{padding:5px 0;font-weight:bold}.grid small{display:block;font-size:10px;color:inherit;opacity:.75}.grid input{min-width:0;width:100%;padding:6px 0;text-align:center}p{margin:7px 0;font-size:13px}#neck{display:grid;grid-template-columns:23px repeat(7,1fr);gap:3px;text-align:center;align-items:center}#neck button{padding:3px 0;font: bold 14px/1.55 sans-serif}#neck .scale{color:#8ce0c7;background:#203d3a}#neck .on{color:#10251f;background:#7de7c1}#status{color:#ffd088}details{margin-top:10px}label{white-space:nowrap}@media(max-width:790px){article{display:block}canvas{max-width:320px;margin:0 auto 15px}main{padding:9px}section{padding:10px}.grid{gap:2px}}
+
+#format{display:flex;align-items:center;gap:7px;margin:0 0 14px;flex-wrap:wrap}
+#format small{margin-left:8px}
+.wide canvas{max-width:100%}
+@media(min-width:980px){.wide main{max-width:1440px}.wide article{grid-template-columns:1fr 1fr}}
+</style><main><header><b>◩ GUITAR LAB</b><small>KAZUTO SUEMATSU</small><button id=demo class=push>見本に戻す</button><button id=load>開く</button><button id=save>作品を保存</button><input type=file id=file hidden accept=".json"></header>
+<div id=format><strong>動画サイズ</strong><button id=portrait>▯　縦 9:16</button><button id=landscape>▭　横 16:9</button><small id=size></small></div><article><div><canvas width=720 height=1280 id=cv></canvas></div><aside>
+<div class=row><button class=hot id=play>▶ 再生</button><button id=stop>■ 停止</button><label>BPM <input id=bpm type=number min=35 max=240 value=80></label><label><input id=loop type=checkbox checked>ループ</label><button id=video class=push>↓ 動画を書き出す</button></div>
+<div id=status role=status>再生すると4拍のカウントから始まります。</div>
+<div id=out></div>
+<section><h3>01　フレーズ　<small>4/4 拍子・1マス＝8分音符</small></h3>
+<input id=title style="width:100%" maxlength=32 value="G ホールトーン → C">
+<div id=steps></div><div class=row><button id=tie>− 前の音を伸ばす</button><button id=rest>休符</button><button id=undo>↶ 戻す</button><button id=clear class=push>全音を消す</button></div>
+<p>マスを選んで下の指板をクリック。入力すると次へ進みます。伸ばす記号は直前の音に続けてください。</p>
+<h3>02　指板　<small id=info></small></h3>
+<div class=row><label>開始フレット <input type=number id=start min=0 max=18 value=2></label><label>選択マスの指 <select id=finger><option value=0>指定なし</option><option value=1>1 人差し指</option><option value=2>2 中指</option><option value=3>3 薬指</option><option value=4>4 小指</option></select></label></div>
+<div id=neck></div></section>
+<section><h3>03　伴奏コード　<small>1拍ごとに指定・空欄は前のコードを継続</small></h3><div id=chords class=grid></div>
+<p>例　G7 / C / Am7 / Dm / Fmaj7 / Bm7b5　無音は「-」</p>
+<div class=row><select id=mode><option>メロディ＋伴奏</option><option>伴奏のみ</option><option>メロディのみ</option><option>お手本 → 一緒に弾く → 伴奏のみ</option></select><label><input id=count type=checkbox checked>4拍カウント</label></div>
+<details><summary>自分の録音を合わせる</summary><p>音源を選ぶと合成音の代わりに再生します。最初の音が1拍目に来るよう、冒頭の不要な秒数を指定。BPMは録音に合わせてください。2小節分を使用します。</p><input type=file id=audio accept="audio/*"><div class=row><label>冒頭をカット（秒）<input id=offset type=number step=.01 min=0 value=0></label><button id=remove>録音を外す</button></div><small id=an></small></details></section>
+<section><h3>04　動画の表示</h3><div class=row><select id=display><option>音名</option><option>度数</option><option>指番号</option></select><select id=key></select><select id=scale><option>ホールトーン</option><option>メジャー</option><option>マイナー</option><option>マイナーペンタ</option><option>表示なし</option></select><label><input id=tab type=checkbox checked>TAB</label></div>
+<p>度数はその時のコード基準。薄い音は指定スケールです。画面上部で縦・横を選べます。書き出し中はこの画面を開いたままにしてください。ループは試聴専用です。</p><small>作品はJSON形式で保存します。録音ファイルは別に保管し、開き直したら選び直してください。</small></section>
+</aside></article></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),names='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' '),tune=[0,64,59,55,50,45,40],pitch=n=>tune[n.s]+n.f, pc=n=>pitch(n)%12, mint='#81edc9',gold='#ffc27a',white='#f1f3eb',gray='#9db3bc',bg='#0b1a22'
+let notes=[],ch=[],sel=0,hist=[],ctx,recording=null,run=null,rec=null
+const ids='title bpm start mode count display key scale tab offset loop'.split(' ')
+function num(id){let e=$(id);return Math.min(e.max?+e.max:9999,Math.max(+e.min||0,+e.value||0))}
+function set(id,v){let e=$(id);e[e.type=='checkbox'?'checked':'value']=v}
+function snap(){return JSON.stringify({notes,ch,wide,opts:Object.fromEntries(ids.map(i=>[i,$(i).type=='checkbox'?$(i).checked:$(i).value]))})}
+function remember(){hist.push(snap());if(hist.length>100)hist.shift()}
+function restore(o){format(o.wide===true);notes=o.notes;ch=o.ch;ids.forEach(i=>set(i,o.opts[i]));sel=0;refresh()}
+names.forEach((n,i)=>$('key').add(new Option(n,i)))
+function demo(){notes=[[4,5,3],[3,4,2],[3,6,4],[2,4,2],[1,5,3],[1,3,1],[2,6,4],[2,4,2],[2,5,3]].map(([s,f,i])=>({s,f,i})).concat(Array(7).fill('-'));ch=['G7','','','','C','','',''];sel=0;['G ホールトーン → C',80,2,3,true,0,7,0,true,0,true].forEach((v,i)=>set(ids[i],v));removeAudio();refresh()}
+const shapes={'':[0,4,7],m:[0,3,7],7:[0,4,10],maj7:[0,4,7,11],M7:[0,4,7,11],m7:[0,3,7,10],m7b5:[0,3,6,10],dim:[0,3,6],dim7:[0,3,6,9],aug:[0,4,8],sus4:[0,5,7],'7#5':[0,4,8,10],6:[0,4,7,9],9:[0,4,10,14]}
+function parse(c){let m=/^([A-Ga-g])([#b]?)(.*)$/.exec(c);if(!m||!Object.hasOwn(shapes,m[3]))return null;return {r:(names.indexOf(m[1].toUpperCase())+(m[2]=='#'?1:m[2]=='b'?-1:0)+12)%12,a:shapes[m[3]]}}
+function chord(j){return ch.slice(0,1+Math.floor(j/2)).filter(Boolean).pop()||'-'}
+function active(j){while(j>=0&&notes[j]=='-')j--;return notes[j]||null}
+function deg(p,j){let c=parse(chord(j));return c?['R','♭9','9','♭3','3','11','♯11','5','♯5','13','♭7','7'][(p-c.r+12)%12]:'·'}
+function scale(p){return [[0,2,4,6,8,10],[0,2,4,5,7,9,11],[0,2,3,5,7,8,10],[0,3,5,7,10],[]][+$('scale').value].includes((p-num('key')+12)%12)}
+function button(node,str,fn,cls=''){let e=document.createElement('button');e.innerHTML=str;e.className=cls;e.onclick=fn;node.append(e)}
+function put(n){remember();notes[sel]=n;sel=Math.min(15,sel+1);refresh()}
+function refresh(){
+ let el=$('steps');el.replaceChildren()
+ for(let r=0;r<2;r++){let row=document.createElement('div');row.className='grid';el.append(row)
+ for(let i=0;i<8;i++){let j=r*8+i,n=notes[j];button(row,'<small>'+(i%2?'＋':(r+1)+' · '+(i/2+1))+'</small>'+(n?.s?names[pc(n)]:n||'休'),()=>{sel=j;refresh()},j==sel?'on':'')}}
+ let n=active(sel);$('info').textContent=n?names[pc(n)]+'　'+n.s+'弦 '+n.f+'F　'+deg(pc(n),sel):'休符'
+ $('finger').value=n?.i||0
+ let neck=$('neck');neck.replaceChildren()
+ for(let s=0;s<=6;s++){neck.append(document.createTextNode(s||'　'));for(let f=Math.floor(num('start'));f<Math.floor(num('start'))+7;f++){if(!s){let e=document.createElement('small');e.textContent=f;neck.append(e);continue}let p=(tune[s]+f)%12;button(neck,names[p],()=>{put({s,f,i:0});if(!run)audition(tune[s]+f)},n?.f==f&&n.s==s?'on':scale(p)?'scale':'')}}
+ let box=$('chords');box.replaceChildren();ch.forEach((c,i)=>{let e=document.createElement('input');e.value=c;e.maxLength=8;e.placeholder=i%4+1;e.onfocus=remember;e.oninput=()=>{ch[i]=e.value.trim();e.style.color=ch[i]&&ch[i]!='-'&&!parse(ch[i])?'salmon':white;draw(sel)};box.append(e)})
+ draw(sel)
+}
+function txt(x,y,str,size,c=white,w=690){g.fillStyle=c;g.font='bold '+size+'px "Hiragino Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(str,x,y,w)}
+function line(x,y,X,Y,c,w=1){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}
+function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+let wide=false
+function format(v){
+ wide=v;document.body.classList.toggle('wide',v)
+ cv.width=v?1280:720;cv.height=v?720:1280
+ for(let id of ['portrait','landscape']){let on=(id=='landscape')==v;$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on)}
+ $('size').textContent=v?'1280 × 720　YouTube':'720 × 1280　リール・ショート'
+}
+$('portrait').onclick=()=>{format(false);draw(sel)}
+$('landscape').onclick=()=>{format(true);draw(sel)}
+format(false)
+function horizontal(j,tag,n,c,base){
+ g.fillStyle=bg;g.fillRect(0,0,1280,720)
+ txt(165,49,'G U I T A R   L A B',25,mint)
+ txt(627,49,$('title').value,35,white,606)
+ txt(1094,49,tag+'   •   BPM '+num('bpm'),21,gray,285)
+ line(40,92,1240,92,'#34505a',2)
+ txt(163,145,'CHORD',19,gray);txt(163,217,chord(j),78,c,245)
+ txt(163,309,n?names[pc(n)]+'   '+deg(pc(n),j):'休符',44,white,235)
+ txt(163,373,n?n.s+'弦  '+n.f+'F'+(n.i?'   指 '+n.i:''):'',24,gray)
+ line(298,130,298,409,'#34505a',2)
+ for(let i=0;i<=7;i++){let x=378+i*122;line(x,161,x,419,'#46636c',3);if(i<7)txt(x+61,132,base+i,22,gray)}
+ for(let s=1;s<=6;s++){
+ let y=183+43*(s-1);txt(345,y,s,19,gray);line(378,y,1232,y,'#93a6ae',s)
+ for(let f=base;f<base+7;f++){let x=439+(f-base)*122,p=(tune[s]+f)%12,on=n?.s===s&&n.f===f
+ if(on||scale(p)){dot(x,y,on?22:18,on?c:'#254047');txt(x,y,[names[p],deg(p,j),on?n.i||'·':'·'][+$('display').value],on?21:17,on?bg:'#a2bec0',39)}}}
+ if($('tab').checked){
+ const X=i=>108+i*72+(i>=8?22:0)
+ g.fillStyle='#22403f';g.fillRect(X(j)-26,483,52,160)
+ for(let s=1;s<=6;s++){let y=495+(s-1)*27;txt(42,y,s,17,gray);line(70,y,1237,y,'#617b84')}
+ line(659,495,659,630,white,2)
+ notes.forEach((v,i)=>{let x=X(i);if(i%2==0&&ch[i/2])txt(x,458,ch[i/2],24,white,119)
+ if(v?.s){let y=495+(v.s-1)*27;dot(x,y,15,i==j?c:bg);txt(x,y,v.f,22,i==j?bg:white)}
+ txt(x,661,v=='-'?'−':!v?'休':i%2?'+':i/2%4+1,18,i==j?c:gray)})
+ }else txt(640,555,n?names[pc(n)]:'休',115,c)
+ for(let i=0;i<16;i++)line(72+i*73,691,138+i*73,691,i<=j?c:'#344953',6)
+}
+function draw(j,tag='PREVIEW'){
+ g.fillStyle=bg;g.fillRect(0,0,720,1280)
+ let n=active(j),c=j<8?mint:gold,base=Math.floor(num('start'));if(n&&(n.f<base||n.f>base+6))base=Math.max(0,Math.min(18,n.f-3))
+ if(wide)return horizontal(j,tag,n,c,base)
+ txt(360,70,'G U I T A R   L A B      /      KAZUTO SUEMATSU',22,mint)
+ txt(360,151,$('title').value,49,white,636)
+ txt(360,225,tag+'     •     BPM '+num('bpm'),26,gray)
+ txt(179,329,chord(j),84,c,245);line(343,275,343,382,'#35505d',2)
+ txt(514,303,n?names[pc(n)]+'   '+deg(pc(n),j):'休符',49)
+ txt(514,369,n?n.s+'弦  '+n.f+'F'+(n.i?'   指 '+n.i:''):'',26,gray)
+ for(let f=0;f<7;f++){txt(119+f*84,455,base+f,24,gray);line(77+84*f,492,77+84*f,797,'#47606a',3)}
+ line(665,492,665,797,'#47606a',3)
+ for(let s=1;s<=6;s++){let y=516+(s-1)*52;txt(44,y,s,20,gray);line(77,y,665,y,'#92a2a7',s)
+ for(let f=base;f<=base+6;f++){let x=119+(f-base)*84,p=(tune[s]+f)%12,on=n?.s==s&&n.f==f
+ if(on||scale(p)){dot(x,y,on?26:19,on?c:'#254047');txt(x,y,[names[p],deg(p,j),on?n.i||'·':'·'][+$('display').value],on?23:17,on?bg:'#92b4b8',43)}}}
+ if($('tab').checked){
+ for(let i=0;i<16;i++){let x=85+i*37+(i>=8?20:0);if(i%2==0&&ch[i/2])txt(x,863,ch[i/2],25,white,70);if(i==j){g.fillStyle='#22403f';g.fillRect(x-17,891,34,225)}}
+ for(let s=1;s<=6;s++){let y=915+(s-1)*35;txt(39,y,s,18,gray);line(65,y,685,y,'#506673')}
+ line(373,914,373,1091,white,2)
+ notes.forEach((v,i)=>{let x=85+i*37+(i>=8?20:0);if(v?.s){let y=915+35*(v.s-1);dot(x,y,18,i==j?c:bg);txt(x,y,v.f,23,i==j?bg:white)}txt(x,1132,v=='-'?'−':!v?'休':i%2?'+':i/2%4+1,18,i==j?c:gray)})
+ }else txt(360,970,n?names[pc(n)]:'休',120,c)
+ for(let i=0;i<16;i++)line(54+i*39,1190,87+i*39,1190,i<=j?c:'#344953',7)
+}
+function sound(){ctx??=new AudioContext();ctx.resume();return ctx}
+function tone(m,t,d,v,dest){let o=ctx.createOscillator(),a=ctx.createGain();o.type='triangle';o.frequency.value=440*2**((m-69)/12);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.006);a.gain.exponentialRampToValueAtTime(v*.24,t+d*.88);a.gain.linearRampToValueAtTime(0,t+d);o.connect(a).connect(dest);o.start(t);o.stop(t+d)}
+function audition(m){let a=sound();tone(m,a.currentTime,.45,.25,a.destination)}
+function msg(t){$('status').textContent=t}
+function lock(v){document.querySelectorAll('button,input,select').forEach(e=>e.disabled=v&&e.id!='stop')}
+function finish(cancel=false){if(!run)return;let r=run;run=null;r.bus.disconnect();if(r.rec){r.cancel=cancel;r.rec.stop();r.stream.getTracks().forEach(t=>t.stop())}lock(false);draw(sel);msg(cancel?'停止しました':'再生終了')}
+function schedule(r,t,first){
+ let {bus,b,mode}=r
+ if(first&&r.lead)for(let k=0;k<4;k++)tone(k?81:88,t+(k-4)*b,.08,.18,bus)
+ for(let pass=0;pass<r.times;pass++){
+ let u=t+8*b*pass
+ if(recording){let src=ctx.createBufferSource();src.buffer=recording;src.connect(bus);src.start(u,num('offset'),8*b);continue}
+ if(mode!=2)ch.forEach((c,i)=>{let a=parse(c);if(!a)return;let end=i+1;while(end<8&&!ch[end])end++;a.a.forEach((q,k)=>tone((k?48:36)+a.r+q,u+i*b,(end-i)*b-.01,.075,bus))})
+ if(mode!=1&&pass<2)notes.forEach((n,i)=>{if(!n?.s)return;let end=i+1;while(notes[end]=='-')end++;tone(pitch(n),u+i*b/2,(end-i)*b/2-.012,.31,bus)})
+ }}
+function begin(exporting){
+ if(run)return
+ if(ch.some(c=>c&&c!='-'&&!parse(c)))return msg('コードを確認してください。例　G7、C、Am7')
+ if(recording&&num('offset')>=recording.duration)return msg('カット時間が録音より長くなっています')
+ if(document.hidden&&exporting)return msg('画面を開いてから開始してください')
+ try{
+ sound();let b=60/num('bpm'),mode=+$('mode').value,bus=ctx.createGain(),times=mode==3&&!recording?3:1
+ bus.connect(ctx.destination)
+ let r=run={bus,b,mode,times,lead:$('count').checked?4*b:0,loop:!exporting&&$('loop').checked}
+ if(exporting){
+ let mime=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))
+ if(!mime)throw Error('動画の保存に対応したChromeをお使いください')
+ let d=ctx.createMediaStreamDestination();bus.connect(d);let stream=r.stream=cv.captureStream(30);stream.addTrack(d.stream.getAudioTracks()[0])
+ let chunks=[],mr=r.rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000})
+ mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+ mr.onstop=()=>{if(r.cancel)return;let blob=new Blob(chunks,{type:mime.split(';')[0]});if(!blob.size)return msg('動画を作れませんでした');download(blob,(wide?'GuitarLab_16x9.':'GuitarLab_9x16.')+(mime.includes('mp4')?'mp4':'webm'));msg('書き出しました。下のリンクからも保存できます。')}
+ mr.onerror=()=>{finish(true);msg('録画エラー。Chromeで再度お試しください')};mr.start()
+ }
+ lock(true);r.t=ctx.currentTime+.09+r.lead;r.len=b*8*times;r.next=r.t+r.len;schedule(r,r.t,true)
+ function tick(){if(run!==r)return;let now=ctx.currentTime,x=now-r.t
+ if(x>=r.len&&!r.loop)return finish()
+ if(r.loop&&now>r.next-.3){schedule(r,r.next,false);r.next+=r.len}
+ let beat=Math.max(0,x/b),j=Math.floor(beat*2)%16
+ let tag=x<0&&r.lead?'COUNT   '+Math.max(1,5+Math.floor(x/b)):recording?'録音':times==3?['お手本','一緒に弾く','伴奏のみ'][Math.floor(beat/8)%3]:$('mode').selectedOptions[0].text
+ draw(j,tag);msg(exporting?'書き出し中　残り '+Math.ceil(r.len-x)+' 秒　画面を開いたままにしてください':'再生中　'+tag)
+ requestAnimationFrame(tick)}
+ tick()
+ }catch(e){if(run){run.bus.disconnect();run.stream?.getTracks().forEach(t=>t.stop());run=null}lock(false);msg(e.message)}
+}
+function download(blob,name){let e=document.createElement('a');e.href=URL.createObjectURL(blob);e.download=name;e.textContent='↓ '+name;$('out').replaceChildren(e);e.click()}
+function removeAudio(){recording=null;$('audio').value='';$('an').textContent='';$('mode').disabled=false}
+$('audio').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let a=sound();recording=await a.decodeAudioData(await f.arrayBuffer());$('an').textContent=f.name+'　'+recording.duration.toFixed(2)+' 秒　録音のみ再生';msg('録音を読み込みました。BPMと冒頭の位置を合わせてください')}catch{removeAudio();msg('音声を読み込めません。WAVかMP3をお試しください')}}
+$('remove').onclick=removeAudio
+$('play').onclick=()=>begin(false);$('stop').onclick=()=>finish(true);$('video').onclick=()=>begin(true)
+document.onvisibilitychange=()=>{if(document.hidden&&run){finish(true);msg('画面が切り替わったため停止しました')}}
+$('save').onclick=()=>download(new Blob([snap()],{type:'application/json'}),'GuitarLab.json')
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let o=JSON.parse(await f.text());if(!Array.isArray(o.notes)||o.notes.length!=16||!o.notes.every(n=>n===null||n==='-'||Number.isInteger(n.s)&&n.s>=1&&n.s<=6&&Number.isInteger(n.f)&&n.f>=0&&n.f<=24&&Number.isInteger(n.i)&&n.i>=0&&n.i<=4)||o.ch.length!=8||!o.ch.every(c=>typeof c=='string')||!ids.every(i=>i in o.opts&&($(i).tagName!='SELECT'||[...$(i).options].some(a=>a.value===o.opts[i]))))throw Error();remember();removeAudio();restore(o);msg('作品を開きました')}catch{msg('Guitar Labで保存したJSONを選択してください')}e.target.value=''}
+$('demo').onclick=()=>{remember();demo()};$('undo').onclick=()=>{if(hist.length)restore(JSON.parse(hist.pop()))}
+$('tie').onclick=()=>put('-');$('rest').onclick=()=>put(null);$('clear').onclick=()=>{remember();notes.fill(null);sel=0;refresh()}
+$('finger').onchange=()=>{let n=active(sel);if(n){remember();n.i=+$('finger').value;refresh()}}
+for(let id of ids){let e=$(id);if(e.tagName=='SELECT')Array.from(e.options).forEach((o,i)=>o.value=i);e.oninput=refresh;if(e.type=='number')e.onchange=()=>{e.value=id=='offset'?num(id):Math.round(num(id));refresh()}}
+demo()
+</script></html>
