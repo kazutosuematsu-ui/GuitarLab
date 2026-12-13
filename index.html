@@ -38,7 +38,7 @@ function restore(o){format(o.wide===true);notes=o.notes;ch=o.ch;ids.forEach(i=>s
 names.forEach((n,i)=>$('key').add(new Option(n,i)))
 function demo(){notes=[[4,5,3],[3,4,2],[3,6,4],[2,4,2],[1,5,3],[1,3,1],[2,6,4],[2,4,2],[2,5,3]].map(([s,f,i])=>({s,f,i})).concat(Array(7).fill('-'));ch=['G7','','','','C','','',''];sel=0;['G ホールトーン → C',80,2,3,true,0,7,0,true,0,true].forEach((v,i)=>set(ids[i],v));removeAudio();refresh()}
 const shapes={'':[0,4,7],m:[0,3,7],7:[0,4,10],maj7:[0,4,7,11],M7:[0,4,7,11],m7:[0,3,7,10],m7b5:[0,3,6,10],dim:[0,3,6],dim7:[0,3,6,9],aug:[0,4,8],sus4:[0,5,7],'7#5':[0,4,8,10],6:[0,4,7,9],9:[0,4,10,14]}
-function parse(c){let m=/^([A-Ga-g])([#b]?)(.*)$/.exec(c);if(!m||!Object.hasOwn(shapes,m[3]))return null;return {r:(names.indexOf(m[1].toUpperCase())+(m[2]=='#'?1:m[2]=='b'?-1:0)+12)%12,a:shapes[m[3]]}}
+function parse(c){c=c.replaceAll('♯','#').replaceAll('♭','b');let m=/^([A-Ga-g])([#b]?)(.*)$/.exec(c);if(!m||!Object.hasOwn(shapes,m[3]))return null;return {r:(names.indexOf(m[1].toUpperCase())+(m[2]=='#'?1:m[2]=='b'?-1:0)+12)%12,a:shapes[m[3]]}}
 function chord(j){return ch.slice(0,1+Math.floor(j/2)).filter(Boolean).pop()||'-'}
 function active(j){while(j>=0&&notes[j]=='-')j--;return notes[j]||null}
 function deg(p,j){let c=parse(chord(j));return c?['R','♭9','9','♭3','3','11','♯11','5','♯5','13','♭7','7'][(p-c.r+12)%12]:'·'}
@@ -53,7 +53,7 @@ function refresh(){
  $('finger').value=n?.i||0
  let neck=$('neck');neck.replaceChildren()
  for(let s=0;s<=6;s++){neck.append(document.createTextNode(s||'　'));for(let f=Math.floor(num('start'));f<Math.floor(num('start'))+7;f++){if(!s){let e=document.createElement('small');e.textContent=f;neck.append(e);continue}let p=(tune[s]+f)%12;button(neck,names[p],()=>{put({s,f,i:0});if(!run)audition(tune[s]+f)},n?.f==f&&n.s==s?'on':scale(p)?'scale':'')}}
- let box=$('chords');box.replaceChildren();ch.forEach((c,i)=>{let e=document.createElement('input');e.value=c;e.maxLength=8;e.placeholder=i%4+1;e.onfocus=remember;e.oninput=()=>{ch[i]=e.value.trim();e.style.color=ch[i]&&ch[i]!='-'&&!parse(ch[i])?'salmon':white;draw(sel)};box.append(e)})
+ let box=$('chords');box.replaceChildren();ch.forEach((c,i)=>{let e=document.createElement('input');e.value=c;e.maxLength=8;e.placeholder=i%4+1;e.onfocus=remember;e.oninput=()=>{ch[i]=e.value.trim();e.style.color=ch[i]&&ch[i]!='-'&&!parse(ch[i])?'salmon':white;let n=active(sel);$('info').textContent=n?names[pc(n)]+'　'+n.s+'弦 '+n.f+'F　'+deg(pc(n),sel):'休符';draw(sel)};box.append(e)})
  draw(sel)
 }
 function txt(x,y,str,size,c=white,w=690){g.fillStyle=c;g.font='bold '+size+'px "Hiragino Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(str,x,y,w)}
@@ -172,7 +172,7 @@ $('save').onclick=()=>download(new Blob([snap()],{type:'application/json'}),'Gui
 $('load').onclick=()=>$('file').click()
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let o=JSON.parse(await f.text());if(!Array.isArray(o.notes)||o.notes.length!=16||!o.notes.every(n=>n===null||n==='-'||Number.isInteger(n.s)&&n.s>=1&&n.s<=6&&Number.isInteger(n.f)&&n.f>=0&&n.f<=24&&Number.isInteger(n.i)&&n.i>=0&&n.i<=4)||o.ch.length!=8||!o.ch.every(c=>typeof c=='string')||!ids.every(i=>i in o.opts&&($(i).tagName!='SELECT'||[...$(i).options].some(a=>a.value===o.opts[i]))))throw Error();remember();removeAudio();restore(o);msg('作品を開きました')}catch{msg('Guitar Labで保存したJSONを選択してください')}e.target.value=''}
 $('demo').onclick=()=>{remember();demo()};$('undo').onclick=()=>{if(hist.length)restore(JSON.parse(hist.pop()))}
-$('tie').onclick=()=>put('-');$('rest').onclick=()=>put(null);$('clear').onclick=()=>{remember();notes.fill(null);sel=0;refresh()}
+$('tie').onclick=()=>{if(sel===0||!active(sel-1))return msg('伸ばす記号は音の直後に入力してください');put('-');};$('rest').onclick=()=>put(null);$('clear').onclick=()=>{remember();notes.fill(null);sel=0;refresh()}
 $('finger').onchange=()=>{let n=active(sel);if(n){remember();n.i=+$('finger').value;refresh()}}
 for(let id of ids){let e=$(id);if(e.tagName=='SELECT')Array.from(e.options).forEach((o,i)=>o.value=i);e.oninput=refresh;if(e.type=='number')e.onchange=()=>{e.value=id=='offset'?num(id):Math.round(num(id));refresh()}}
 demo()
