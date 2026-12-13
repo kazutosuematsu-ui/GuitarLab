@@ -35,4 +35,6 @@ Version 1.1 — under active development. 動作検証・改善を継続予定�
 
 ## License / ライセンス
 
-A license has not yet been selected. No open-source license is granted at this time.
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Kazuto Suematsu.
+
+MITライセンスで公開しています。著作権表示とライセンス文を保持することを条件に、利用・改変・再配布が可能です。
